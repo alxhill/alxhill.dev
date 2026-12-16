@@ -54,7 +54,7 @@ Working with Jake Elwes on The Zizi Project, we're trying to build a realtime pe
 ## 2023-07-26
 
 - Lets try with a VAE! First gonna train with the SD VAE and then if that gets decent results can train our own (probably smaller given very limited dataset content). One thought: VAEs encode spacially - which makes sense for detail that can be anywhere in an image. But our images don't have detail everywhere, just where the person is. So there'll be too much latent info in the blank bits and too little in the high-detail sections. Here's how SD's VAE encodes a frame of a video we'll be encoding:
-  ![VAE demonstration](/docs/assets/images/zizi/vae.png)
+  ![VAE demonstration](/archive/docs/assets/images/zizi/vae.png)
 
 ## 2023-07-25
 
@@ -91,7 +91,7 @@ Trained a model based on the simple "train a diffusion model" [HuggingFace tutor
 
 I trained this model on about 500 images of Me the Drag Queen from one of Jake's videos, first on my M1 MBP and then on Google Colab (free) and on 2x 3090 RTX GPUs rented through vast.ai. The end result was encouraging - the generated images looked pretty close to the original after 50 epochs:
 
-![Model Improvements while training](/docs/assets/images/zizi/first-training.gif)
+![Model Improvements while training](/archive/docs/assets/images/zizi/first-training.gif)
 
 Sadly, of the three training runs the M1 MBP was by far the slowest - about 2x slower than the Google Colab T4 GPU and dramatically slower than the 2x 3090s.
 

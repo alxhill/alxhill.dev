@@ -126,7 +126,7 @@ I haven't tested yet, but I'd assume that single pixels are too small a unit of 
 
 Rendering to Canvas in JS is now working in the browser through WASM:
 
-![shiny spheres in a browser](/docs/assets/images/rust/output-chrome.png)
+![shiny spheres in a browser](/archive/docs/assets/images/rust/output-chrome.png)
 
 Overall this was pretty smooth sailing, barring some small self-inflicted bugs it's pretty easy to interoperate between the two languages (it's particularly nice that JS's ImageData supports memory buffers natively, meaning the whole thing is zero-copy). The part that's surprised me most is this:
 
@@ -227,7 +227,7 @@ Other solutions would be making Scene own the materials and providing a referenc
 * Hardest part of Rust has to be refactoring. Without a full understanding of lifetimes/etc, it's really hard to say if a structural change will make sense and pass the borrow checker. For example, it was fairly easy to move the code to using references and an arena allocator, but trying to move that allocator into the Scene object didn't work - I'm still trying to wrap my head around why and what a first-class Rust approach would be.
 * Shiny plus shadows - starting to look like a proper shiny-sphere ray tracer demo image.
  
-![four shiny spheres with shadows](/docs/assets/images/rust/output-4.png)
+![four shiny spheres with shadows](/archive/docs/assets/images/rust/output-4.png)
 
 ### 2023-02-04
 
@@ -237,7 +237,7 @@ Other solutions would be making Scene own the materials and providing a referenc
 
 * Some more intermediate progress that I haven't written about:
 
-![three spheres with materials](/docs/assets/images/rust/output-3.png)
+![three spheres with materials](/archive/docs/assets/images/rust/output-3.png)
 
 * Given the memory challenges I think using an arena to allocate objects might actually make most sense here. Effectively, all objects, lights, viewplanes, materials, etc are in the arena (as we know they have to live for the whole lifetime of the tracing), and rays, hits, and so on can then have precise lifetimes / ownership as the raytracing is running. This should mean I can avoid the `Arc<>` wrappers on Materials and Objects just to pass around references. Will experiment once I've added some more fun features.
 * Turned on full optimizations, saw frame-time drop from 500+ms down to ~80ms. So, I can put off learning async / threads for a little longer at least :)
@@ -248,7 +248,7 @@ Other solutions would be making Scene own the materials and providing a referenc
 * Got more objects rendering and have some better structure in place to implement support for shading/lighting.
 * Val sent a great article on implementing linked lists in Rust that runs through a lot of Rust concepts: [https://rust-unofficial.github.io/too-many-lists/](https://rust-unofficial.github.io/too-many-lists/)
 
-![two spheres and a plane](/docs/assets/images/rust/output-2.png)
+![two spheres and a plane](/archive/docs/assets/images/rust/output-2.png)
 
 ### 2023-01-17
 
@@ -261,7 +261,7 @@ Other solutions would be making Scene own the materials and providing a referenc
 * Was hoping to get live-output showing up as the ray tracer is running. This turned out to be really quite hard, and probably requiring some of the async/threading primitives. For now, got a simple "show on screen" vs "save to disk" thing working okay.
 * We now have visible output:
 
-![a red circle](/docs/assets/images/rust/output-1.png)
+![a red circle](/archive/docs/assets/images/rust/output-1.png)
 
 ### 2023-01-14
 
@@ -275,7 +275,7 @@ Other solutions would be making Scene own the materials and providing a referenc
 * Asked ChatGPT to convert the operator overloads from my C++ code into Rust trait implementations and it worked near-flawlessly. We are living in the future.
 * Started using GitHub Copilot and it suggested a near-perfect implementation of the Sphere `hit` function: 🤯
 
-![Copilot generated hit function](/docs/assets/images/rust/hit-func.png)
+![Copilot generated hit function](/archive/docs/assets/images/rust/hit-func.png)
 
 ### 2022-04-01
 
@@ -283,7 +283,7 @@ Other solutions would be making Scene own the materials and providing a referenc
 * Rust using traits, not classes/inheritance, is surprisingly similar to Go instead of C++. The generic system seems very powerful, with the expected mental overhead that causes. Overall seems nice so far.
 * Tried copying over the base C++ from the book's source (which sadly the website for is dead). Most of the core data classes (e.g Point3D, Ray) convert directly into a Struct + Trait pattern quite nicely.
 * Using ChatGPT as a learning-assistant started off great - gave me some super useful, in-context code samples (generating a basic Vector2D struct), and helping me add relevant traits/methods. Asking for explanations also seemed to give good results. Unfortunately, it quickly entered hallucination territory - asking "Does Rust support method overloading?" gave this response: 
-![ChatGPT Q&A](/docs/assets/images/rust/chatgpt.png)
+![ChatGPT Q&A](/archive/docs/assets/images/rust/chatgpt.png)
 This is false - Rust does not support method overloading at all ([link](https://internals.rust-lang.org/t/justification-for-rust-not-supporting-function-overloading-directly/7012)).
 * Haven't done any meaningful memory allocation yet - I'm sure the fun will begin soon with the borrow checker.
 

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>alxhill.dev</title>
+<meta name="description" content="alxhill.dev">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' fill='black'/><text x='3' y='13' font-family='monospace' font-size='13' fill='%2300ff66'>a</text></svg>">
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+  }
+  canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .vignette {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(ellipse 38rem 14rem at 50% 50%, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.6) 45%, rgba(0, 0, 0, 0) 100%);
+  }
+  main {
+    position: fixed;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    pointer-events: none;
+  }
+  h1 {
+    margin: 0;
+    font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-weight: 500;
+    font-size: clamp(2rem, 7vw, 4.5rem);
+    letter-spacing: 0.04em;
+    color: #eaffef;
+    text-shadow: 0 0 6px rgba(0, 255, 102, 0.55), 0 0 22px rgba(0, 255, 102, 0.35);
+    white-space: nowrap;
+  }
+  .cursor {
+    display: inline-block;
+    width: 0.55em;
+    height: 0.95em;
+    margin-left: 0.08em;
+    vertical-align: -0.08em;
+    background: #00ff66;
+    box-shadow: 0 0 10px rgba(0, 255, 102, 0.7);
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cursor { animation: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="rain" aria-hidden="true"></canvas>
+<div class="vignette"></div>
+<main>
+  <h1>alxhill.dev<span class="cursor" aria-hidden="true"></span></h1>
+</main>
+<script>
+(() => {
+  const canvas = document.getElementById("rain");
+  const ctx = canvas.getContext("2d");
+  const glyphs = (
+    "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ" +
+    "0123456789" +
+    "{}[]<>()=+-*/\\|&$#@%;:_~^!?"
+  ).split("");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const FONT_PX = 16;
+  const FADE_HZ = 30;
+  const FADE_ALPHA = 0.085;
+
+  let width, height, cols, rows, drops;
+
+  const randGlyph = () => glyphs[(Math.random() * glyphs.length) | 0];
+
+  function newDrop(initial) {
+    return {
+      y: initial ? -Math.random() * rows * 1.5 : -Math.random() * rows * 0.5,
+      speed: 8 + Math.random() * 14,
+      last: null,
+    };
+  }
+
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#000";
+    ctx.fillRect(0, 0, width, height);
+    ctx.font = `${FONT_PX}px ui-monospace, "SF Mono", Menlo, Consolas, monospace`;
+    ctx.textBaseline = "top";
+    cols = Math.ceil(width / FONT_PX);
+    rows = Math.ceil(height / FONT_PX);
+    drops = Array.from({ length: cols }, () => newDrop(true));
+  }
+
+  function drawStep(col, drop) {
+    const row = Math.floor(drop.y);
+    if (row === drop.last) return;
+    const x = col * FONT_PX;
+    if (drop.last !== null && drop.last >= 0) {
+      const py = drop.last * FONT_PX;
+      ctx.fillStyle = "#000";
+      ctx.fillRect(x, py, FONT_PX, FONT_PX);
+      ctx.fillStyle = "#00e05a";
+      ctx.fillText(randGlyph(), x, py);
+    }
+    if (row >= 0) {
+      ctx.fillStyle = "#d8ffe4";
+      ctx.fillText(randGlyph(), x, row * FONT_PX);
+    }
+    drop.last = row;
+  }
+
+  let prev = performance.now();
+  let fadeAcc = 0;
+
+  function frame(now) {
+    const dt = Math.min((now - prev) / 1000, 0.1);
+    prev = now;
+
+    fadeAcc += dt;
+    while (fadeAcc >= 1 / FADE_HZ) {
+      fadeAcc -= 1 / FADE_HZ;
+      ctx.fillStyle = `rgba(0, 0, 0, ${FADE_ALPHA})`;
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    for (let i = 0; i < cols; i++) {
+      const d = drops[i];
+      d.y += d.speed * dt;
+      drawStep(i, d);
+      if (d.y > rows + 4 && Math.random() < 0.02) drops[i] = newDrop(false);
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  function staticFrame() {
+    for (let i = 0; i < cols; i++) {
+      const len = 4 + Math.random() * 18;
+      const end = Math.random() * rows;
+      for (let j = 0; j < len; j++) {
+        const r = Math.floor(end - j);
+        if (r < 0) break;
+        ctx.fillStyle = `rgba(0, 224, 90, ${(1 - j / len) * 0.8})`;
+        ctx.fillText(randGlyph(), i * FONT_PX, r * FONT_PX);
+      }
+    }
+  }
+
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      resize();
+      if (reduceMotion) staticFrame();
+    }, 100);
+  });
+
+  resize();
+  if (reduceMotion) {
+    staticFrame();
+  } else {
+    requestAnimationFrame((t) => { prev = t; frame(t); });
+  }
+})();
+</script>
+</body>
+</html>

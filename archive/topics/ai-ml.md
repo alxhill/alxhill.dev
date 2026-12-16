@@ -26,7 +26,7 @@ Reverse chronological dev-log of my journey trying to learn modern AI / ML topic
 
 ## 2023-03-17
 
-My explorations around an AI toolkit utimately fizzled out, and I redirected my attention to [Rust and Ray Tracers](/topics/rust.md). The Python-based ML projects were ultimately unsatisfying - Python is a frustrating language to work with, and I was mostly using libraries instead of understanding concepts. Applying ML tooling can be useful, but I prefer to be able to build things myself - even if they won't match modern libraries, having a foundational and engineering-based understanding of modern ML is within reach. Recently I was inspired by the [llama.cpp](https://github.com/ggerganov/llama.cpp) project, which can run Meta's LLaMA models on a CPU with ChatGPT-like performance. The entire implementation is about 20k lines of C and C++, which points to how accessible the core algorithms are - that includes support for various SIMD platforms, so the core inference logic is likely less than a few hundred lines of core mathematical code.
+My explorations around an AI toolkit utimately fizzled out, and I redirected my attention to [Rust and Ray Tracers](/archive/topics/rust/). The Python-based ML projects were ultimately unsatisfying - Python is a frustrating language to work with, and I was mostly using libraries instead of understanding concepts. Applying ML tooling can be useful, but I prefer to be able to build things myself - even if they won't match modern libraries, having a foundational and engineering-based understanding of modern ML is within reach. Recently I was inspired by the [llama.cpp](https://github.com/ggerganov/llama.cpp) project, which can run Meta's LLaMA models on a CPU with ChatGPT-like performance. The entire implementation is about 20k lines of C and C++, which points to how accessible the core algorithms are - that includes support for various SIMD platforms, so the core inference logic is likely less than a few hundred lines of core mathematical code.
 
 To continue my learning here, I'm starting out from the other end - building a simple Tensor library in Rust. Coming from this direction builds off some existing engineering skills, versus trying to learn the ML and mathematics which has felt more abstract and inaccessible. I'm looking forward to diving into lower-level code (e.g compute shaders and SIMD instructions), and hopefully building towards something capable of doing inference of a (yet to be determined) simple ML model.
 
@@ -38,15 +38,15 @@ To continue my learning here, I'm starting out from the other end - building a s
 
 * Downloaded and started using MiDaS directly from its own repo for depth estimation. Got it working surprisingly quickly (including using the MPS backend) locally, with decent results.
 
-![Depth map of living room](/docs/assets/images/ai-ml/living-depth.png)
+![Depth map of living room](/archive/docs/assets/images/ai-ml/living-depth.png)
 * Some brief tests of the different models showed the dpt_swin2_large_384 model gave the best results in a given time frame. The 512 model took 8s+, while the smaller modules were blurry and had inconsistent accuracy.
 * Strangely, on the M2 Air it ran faster on the CPU than the GPU - might be because not all operations are using GPU, PyTorch bugs, or something else. On the M1 Pro, the GPU ran slightly faster.
 * The MPS backend returned distored results with the largest, 512 model, while the CPU version ran fine. Maybe a memory issue, or a PyTorch bug? Only affected the larger model which was interesting. Example:
 
-![Broken depth map of living room](/docs/assets/images/ai-ml/broken-depth.png)
+![Broken depth map of living room](/archive/docs/assets/images/ai-ml/broken-depth.png)
 * Even the highest resolution models returned profile pictures as cardboard cutout - maybe not trained with enough resolution for faces?
 
-![Profile photo depth map](/docs/assets/images/ai-ml/profile-depth.png)
+![Profile photo depth map](/archive/docs/assets/images/ai-ml/profile-depth.png)
 
 * ‼️ Finally started a proper repo so I can build up some proper knowledge/understanding of how all this ML code actually works 🚀 [alxhill/ah-ml-toolkit](https://github.com/alxhill/ah-ml-toolkit)
 
@@ -60,8 +60,8 @@ To continue my learning here, I'm starting out from the other end - building a s
 * Depth2Img doesn't support fp16, due to `RuntimeError: "LayerNormKernelImpl" not implemented for 'Half'`. Potential PyTorch contribution? Also might be that this specific thing doesn't work well in fp16, see [this issue](https://github.com/pytorch/pytorch/issues/66707). Using full precision for now.
 * The depth conditioning is so strong that if the prompt contradicts the depth conditioning, it basically ignores the prompt and returns something like the original image. Here's what happened using depth with strength=1 (so none of the original image is preserved) and the caption "fish swimming through water":
 
-![original](/docs/assets/images/ai-ml/original-minor-changes.png)
-![fish swimming through water](/docs/assets/images/ai-ml/fish-through-water.png)
+![original](/archive/docs/assets/images/ai-ml/original-minor-changes.png)
+![fish swimming through water](/archive/docs/assets/images/ai-ml/fish-through-water.png)
 
 First is the original image (run through SD with low strength for added anonimity) and bottom is the edited. You can see some vague references to water - the carpet, the TV, and the window - but also you can clearly see a TV and a sofa and coffee table - and most notable of all, no fish in sight.
 
